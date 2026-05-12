@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+downloads/
+随身WiFi插件/
+download_dir
+*.log
+*.pid
+.DS_Store

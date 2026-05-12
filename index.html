@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grok 图生视频工作台</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --md-sys-color-primary: #006a60;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #74f8e7;
+      --md-sys-color-on-primary-container: #00201d;
+      --md-sys-color-secondary: #4a635f;
+      --md-sys-color-surface: #fbfdfb;
+      --md-sys-color-surface-container: #eef2ef;
+      --md-sys-color-surface-container-high: #e8ece9;
+      --md-sys-color-surface-container-highest: #e2e6e3;
+      --md-sys-color-on-surface: #191c1b;
+      --md-sys-color-on-surface-variant: #3f4946;
+      --md-sys-color-outline: #6f7976;
+      --md-sys-color-outline-variant: #bec9c5;
+      --md-sys-color-error: #ba1a1a;
+      --md-sys-color-tertiary: #456179;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --shadow-1: 0 1px 2px rgba(0, 0, 0, .14), 0 1px 3px rgba(0, 0, 0, .12);
+      --shadow-2: 0 2px 6px rgba(0, 0, 0, .12), 0 8px 20px rgba(0, 0, 0, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+      font-family: Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+    .top-app-bar {
+      min-height: 72px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: color-mix(in srgb, var(--md-sys-color-surface), var(--md-sys-color-primary-container) 28%);
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      box-shadow: var(--shadow-1);
+      font-weight: 800;
+    }
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 650;
+      letter-spacing: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shell {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(340px, .88fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .card {
+      background: var(--md-sys-color-surface-container);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-1);
+    }
+    .card + .card { margin-top: 16px; }
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: 0;
+    }
+    label {
+      display: block;
+      margin: 13px 0 6px;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 12px;
+      font-weight: 650;
+    }
+    input, textarea, select, button {
+      font: inherit;
+      letter-spacing: 0;
+    }
+    input, textarea, select {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--md-sys-color-outline);
+      border-radius: 12px;
+      background: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+      padding: 12px 14px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--md-sys-color-primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary), transparent 78%);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 118px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+      border: 1px solid var(--md-sys-color-outline);
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--md-sys-color-surface);
+      min-height: 48px;
+    }
+    .segment {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--md-sys-color-on-surface);
+      min-height: 46px;
+      padding: 8px;
+      font-weight: 650;
+    }
+    .segment.active {
+      background: var(--md-sys-color-secondary);
+      color: #fff;
+    }
+    .dropzone {
+      border: 1px dashed var(--md-sys-color-outline);
+      border-radius: 20px;
+      padding: 16px;
+      background: var(--md-sys-color-surface);
+    }
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .thumb {
+      overflow: hidden;
+      border-radius: 16px;
+      background: var(--md-sys-color-surface-container-high);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+    .thumb img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+    }
+    .thumb span {
+      display: block;
+      padding: 7px 8px;
+      font-size: 11px;
+      color: var(--md-sys-color-on-surface-variant);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hint {
+      margin-top: 6px;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 12px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button {
+      min-height: 42px;
+      border: 0;
+      border-radius: 21px;
+      padding: 10px 18px;
+      cursor: pointer;
+      color: var(--md-sys-color-on-primary);
+      background: var(--md-sys-color-primary);
+      font-weight: 700;
+      box-shadow: var(--shadow-1);
+    }
+    button.tonal {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+    }
+    button.outlined {
+      background: transparent;
+      color: var(--md-sys-color-primary);
+      border: 1px solid var(--md-sys-color-outline);
+      box-shadow: none;
+    }
+    button.danger {
+      background: var(--md-sys-color-error);
+      color: #fff;
+    }
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+    details {
+      margin-top: 12px;
+      background: var(--md-sys-color-surface-container-high);
+      border-radius: 18px;
+      padding: 12px 14px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .status-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .assist-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 5px 12px;
+      border-radius: 16px;
+      background: var(--md-sys-color-surface-container-highest);
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 12px;
+      max-width: 100%;
+    }
+    .assist-chip strong {
+      color: var(--md-sys-color-on-surface);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 180px;
+    }
+    .log {
+      min-height: 180px;
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      border-radius: 18px;
+      padding: 12px;
+      background: #101817;
+      color: #d5ebe5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .ok { color: #9df0c2; }
+    .bad { color: #ffb4ab; }
+    video {
+      width: 100%;
+      max-height: 520px;
+      background: #111;
+      border-radius: 18px;
+      margin-top: 12px;
+    }
+    .history {
+      display: grid;
+      gap: 10px;
+      max-height: 520px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+    .history-item {
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface);
+      border-radius: 18px;
+      padding: 12px;
+    }
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .history-id {
+      font-weight: 750;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .history-time {
+      flex: 0 0 auto;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 11px;
+    }
+    .history-prompt {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 9px;
+    }
+    .history-actions button {
+      min-height: 34px;
+      padding: 6px 12px;
+      box-shadow: none;
+    }
+    .result-links {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    a { color: #005ac1; overflow-wrap: anywhere; }
+    @media (max-width: 880px) {
+      .top-app-bar {
+        position: static;
+        padding: 12px 14px;
+      }
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+      }
+      h1 { font-size: 18px; }
+      .subtitle { display: none; }
+      .shell {
+        padding: 12px;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .card {
+        border-radius: 24px;
+        padding: 15px;
+      }
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .actions button {
+        flex: 1 1 140px;
+      }
+      .assist-chip strong { max-width: 128px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-app-bar">
+    <div class="brand">
+      <div class="brand-mark">GV</div>
+      <div>
+        <h1>Grok 图生视频工作台</h1>
+        <p class="subtitle">本地保存参数和历史记录，上传图片后调用视频生成 API</p>
+      </div>
+    </div>
+    <button class="outlined" id="clearSavedBtn">清空保存</button>
+  </header>
+
+  <main class="shell">
+    <div>
+      <section class="card">
+        <div class="card-title">
+          <h2>连接</h2>
+          <span class="assist-chip">本地保存 <strong>已开启</strong></span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="apiBase">API 地址</label>
+            <input id="apiBase" data-save value="https://api.kegeai.top/v1" spellcheck="false">
+          </div>
+          <div>
+            <label for="apiKey">API 密钥</label>
+            <input id="apiKey" data-save type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="hint">密钥保存在当前浏览器本地存储里，不写入服务端文件；公共设备上用完可点右上角清空。</div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>视频参数</h2>
+          <span class="assist-chip">模型 <strong id="modelChip">grok-video-3</strong></span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="model">模型</label>
+            <input id="model" data-save value="grok-video-3" list="modelOptions" spellcheck="false">
+            <datalist id="modelOptions">
+              <option value="grok-video-3"></option>
+              <option value="gork3-videos"></option>
+            </datalist>
+          </div>
+          <div>
+            <label for="duration">时长</label>
+            <div class="segmented" data-target="duration">
+              <button class="segment" data-value="6">6 秒</button>
+              <button class="segment" data-value="10">10 秒</button>
+              <button class="segment" data-value="15">15 秒</button>
+            </div>
+            <input id="duration" data-save type="hidden" value="10">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="aspect">比例</label>
+            <div class="segmented" data-target="aspect">
+              <button class="segment" data-value="3:2">3:2</button>
+              <button class="segment" data-value="2:3">2:3</button>
+              <button class="segment" data-value="1:1">1:1</button>
+              <button class="segment" data-value="9:16">9:16</button>
+              <button class="segment" data-value="16:9">16:9</button>
+            </div>
+            <input id="aspect" data-save type="hidden" value="3:2">
+          </div>
+          <div>
+            <label for="size">分辨率</label>
+            <div class="segmented" data-target="size">
+              <button class="segment" data-value="1080P">1080P</button>
+              <button class="segment" data-value="720P">720P</button>
+            </div>
+            <input id="size" data-save type="hidden" value="1080P">
+          </div>
+        </div>
+        <div class="hint">如果上游模型固定 6 秒或固定 720p，页面参数会发过去，但实际输出仍以上游返回为准。</div>
+
+        <label for="prompt">提示词</label>
+        <textarea id="prompt" data-save placeholder="让画面自然动起来，例如：人物缓慢转头看向镜头，轻微推镜，环境光柔和，电影感。"></textarea>
+
+        <details>
+          <summary>额外 JSON 参数</summary>
+          <label for="extraJson">会合并到创建任务请求体</label>
+          <textarea id="extraJson" data-save placeholder='例如：{"camera_motion":"push in"}'></textarea>
+          <div class="hint">用于 Apifox 文档里新增但当前界面还没列出的字段。</div>
+        </details>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>图片</h2>
+          <span class="assist-chip">最多 <strong>4 张</strong></span>
+        </div>
+        <div class="dropzone">
+          <input id="files" type="file" accept="image/*" multiple>
+          <div class="hint">生成接口需要公网图片 URL。本地文件会先上传到图床；如果不上传图片，纯文字也可以提交，前提是上游模型支持文生视频。</div>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+
+        <label for="imageUrls">图片 URL</label>
+        <textarea id="imageUrls" data-save placeholder="也可以直接粘贴公网图片 URL，多个用换行、逗号或分号分隔。"></textarea>
+
+        <details>
+          <summary>上传设置</summary>
+          <label for="uploadUrl">图床上传接口</label>
+          <input id="uploadUrl" data-save value="https://imageproxy.zhongzhuan.chat/api/upload" spellcheck="false">
+        </details>
+
+        <div class="actions">
+          <button class="outlined" id="uploadBtn">只上传图片</button>
+          <button id="createBtn">创建任务</button>
+          <button class="tonal" id="autoBtn">后台并发监控</button>
+          <button class="outlined" id="resetFormBtn">新建一条</button>
+        </div>
+      </section>
+    </div>
+
+    <aside>
+      <section class="card">
+        <div class="card-title">
+          <h2>任务</h2>
+          <button class="outlined" id="stopBtn" disabled>停止轮询</button>
+        </div>
+        <div class="status-line">
+          <span class="assist-chip">任务ID <strong id="taskId">-</strong></span>
+          <span class="assist-chip">状态 <strong id="taskStatus">-</strong></span>
+        </div>
+
+        <label for="manualTask">手动查询任务ID</label>
+        <div class="grid-2">
+          <input id="manualTask" data-save placeholder="粘贴 task id / id">
+          <button class="outlined" id="queryBtn">查询</button>
+        </div>
+
+        <details open>
+          <summary>轮询设置</summary>
+          <div class="grid-2">
+            <div>
+              <label for="pollInterval">间隔（秒）</label>
+              <input id="pollInterval" data-save type="number" min="5" max="60" value="10">
+            </div>
+            <div>
+              <label for="maxWait">最长等待（秒）</label>
+              <input id="maxWait" data-save type="number" min="60" max="1800" value="900">
+            </div>
+          </div>
+        </details>
+
+        <label>日志</label>
+        <div class="log" id="log"></div>
+        <div id="result"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>历史记录</h2>
+          <button class="outlined" id="clearHistoryBtn">清空历史</button>
+        </div>
+        <div class="history" id="history"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const STORE_KEY = "grokVideoLocal.settings.v2";
+    const HISTORY_KEY = "grokVideoLocal.history.v2";
+    let polling = false;
+    let lastTaskId = "";
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function log(message, cls = "") {
+      const el = $("log");
+      const line = `[${new Date().toLocaleTimeString()}] ${message}`;
+      el.innerHTML += `<span class="${cls}">${escapeHtml(line)}</span>\n`;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function splitUrls(text) {
+      return String(text || "")
+        .replace(/[;\n]/g, ",")
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean);
+    }
+
+    function getSettings() {
+      const fields = {};
+      document.querySelectorAll("[data-save]").forEach((el) => fields[el.id] = el.value);
+      return fields;
+    }
+
+    function saveSettings() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(getSettings()));
+      $("modelChip").textContent = $("model").value || "-";
+    }
+
+    function loadSettings() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+        for (const [id, value] of Object.entries(data)) {
+          if ($(id)) $(id).value = value;
+        }
+      } catch {}
+      refreshSegments();
+      $("modelChip").textContent = $("model").value || "-";
+    }
+
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveHistory(items) {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 40)));
+      renderHistory();
+    }
+
+    function addHistory(item) {
+      const items = getHistory().filter((x) => x.id !== item.id);
+      saveHistory([{ ...item, time: new Date().toISOString() }, ...items]);
+    }
+
+    function updateHistory(id, patch) {
+      const items = getHistory().map((x) => x.id === id ? { ...x, ...patch } : x);
+      saveHistory(items);
+    }
+
+    function renderHistory() {
+      const items = getHistory();
+      const box = $("history");
+      if (!items.length) {
+        box.innerHTML = `<div class="hint">暂无历史。创建任务后会自动记录。</div>`;
+        return;
+      }
+      box.innerHTML = items.map((item) => {
+        const time = item.time ? new Date(item.time).toLocaleString() : "";
+        return `
+          <div class="history-item">
+            <div class="history-head">
+              <div class="history-id">${escapeHtml(item.id || "-")}</div>
+              <div class="history-time">${escapeHtml(time)}</div>
+            </div>
+            <div class="history-prompt">${escapeHtml(item.prompt || "")}</div>
+            <div class="hint">${escapeHtml([item.model, item.duration && item.duration + "秒", item.aspect_ratio, item.size, item.status].filter(Boolean).join(" · "))}</div>
+            <div class="history-actions">
+              <button class="outlined" data-query="${escapeHtml(item.id || "")}">查询</button>
+              ${item.video_url ? `<button class="tonal" data-video="${escapeHtml(item.video_url)}" data-id="${escapeHtml(item.id || "video")}">播放</button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+      box.querySelectorAll("[data-query]").forEach((btn) => {
+        btn.onclick = async () => {
+          const id = btn.dataset.query;
+          $("manualTask").value = id;
+          lastTaskId = id;
+          $("taskId").textContent = id;
+          saveSettings();
+          try { await queryTask(id); } catch (err) { log(err.message, "bad"); }
+        };
+      });
+      box.querySelectorAll("[data-video]").forEach((btn) => {
+        btn.onclick = () => renderVideo(btn.dataset.video, btn.dataset.id, {});
+      });
+    }
+
+    function refreshSegments() {
+      document.querySelectorAll(".segmented").forEach((group) => {
+        const input = $(group.dataset.target);
+        group.querySelectorAll(".segment").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.value === input.value);
+        });
+      });
+    }
+
+    document.querySelectorAll(".segmented").forEach((group) => {
+      group.addEventListener("click", (event) => {
+        const btn = event.target.closest(".segment");
+        if (!btn) return;
+        event.preventDefault();
+        const input = $(group.dataset.target);
+        input.value = btn.dataset.value;
+        refreshSegments();
+        saveSettings();
+      });
+    });
+
+    document.querySelectorAll("[data-save]").forEach((el) => {
+      el.addEventListener("input", saveSettings);
+      el.addEventListener("change", saveSettings);
+    });
+
+    function setBusy(busy) {
+      $("uploadBtn").disabled = busy;
+      $("createBtn").disabled = busy;
+      $("autoBtn").disabled = busy;
+    }
+
+    $("files").addEventListener("change", () => {
+      const thumbs = $("thumbs");
+      thumbs.innerHTML = "";
+      [...$("files").files].slice(0, 4).forEach((file) => {
+        const box = document.createElement("div");
+        box.className = "thumb";
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        const name = document.createElement("span");
+        name.textContent = file.name;
+        box.append(img, name);
+        thumbs.append(box);
+      });
+      if ($("files").files.length > 4) log("已选择超过 4 张，只会使用前 4 张。");
+    });
+
+    async function postJson(url, data) {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      return await resp.json();
+    }
+
+    async function uploadImagesIfNeeded() {
+      const files = [...$("files").files].slice(0, 4);
+      if (!files.length) return splitUrls($("imageUrls").value);
+
+      log(`开始上传 ${files.length} 张图片...`);
+      const form = new FormData();
+      form.append("upload_url", $("uploadUrl").value.trim());
+      files.forEach((file) => form.append("file", file, file.name));
+      const resp = await fetch("/api/upload", { method: "POST", body: form });
+      const data = await resp.json();
+      if (!data.ok) throw new Error(data.error || "上传失败");
+      const uploaded = data.urls.filter(Boolean);
+      const merged = [...splitUrls($("imageUrls").value), ...uploaded];
+      $("imageUrls").value = merged.join("\n");
+      saveSettings();
+      log(`图片上传完成：${uploaded.length} 个 URL`, "ok");
+      return merged;
+    }
+
+    function parseExtraJson() {
+      const raw = $("extraJson").value.trim();
+      if (!raw) return {};
+      const data = JSON.parse(raw);
+      if (!data || Array.isArray(data) || typeof data !== "object") {
+        throw new Error("额外 JSON 参数必须是对象。");
+      }
+      return data;
+    }
+
+    async function createTask() {
+      const images = await uploadImagesIfNeeded();
+      const payload = {
+        api_base: $("apiBase").value.trim(),
+        api_key: $("apiKey").value.trim(),
+        model: $("model").value.trim() || "grok-video-3",
+        prompt: $("prompt").value,
+        aspect_ratio: $("aspect").value,
+        size: $("size").value,
+        resolution: $("size").value,
+        duration: $("duration").value,
+        images,
+        extra: parseExtraJson()
+      };
+      log("提交创建任务，请求参数：" + JSON.stringify({
+        ...payload,
+        api_key: payload.api_key ? "[REDACTED]" : ""
+      }, null, 2));
+      const res = await postJson("/api/create", payload);
+      if (!res.ok) throw new Error(res.error || "创建失败");
+      const id = res.data.id || res.data.task_id || "";
+      lastTaskId = id;
+      $("taskId").textContent = id || "-";
+      $("manualTask").value = id;
+      $("taskStatus").textContent = res.data.status || "-";
+      saveSettings();
+      if (id) {
+        addHistory({
+          id,
+          status: res.data.status || "created",
+          prompt: payload.prompt,
+          model: payload.model,
+          duration: payload.duration,
+          aspect_ratio: payload.aspect_ratio,
+          size: payload.size
+        });
+      }
+      log("创建成功：" + JSON.stringify(res.data, null, 2), "ok");
+      return id;
+    }
+
+    async function queryTask(taskId, apiBase = null, apiKey = null) {
+      const res = await postJson("/api/query", {
+        id: taskId,
+        api_base: apiBase ?? $("apiBase").value.trim(),
+        api_key: apiKey ?? $("apiKey").value.trim()
+      });
+      if (!res.ok) throw new Error(res.error || "查询失败");
+      const data = res.data || {};
+      $("taskStatus").textContent = data.status || "-";
+      log("查询结果：" + JSON.stringify(data, null, 2));
+      const videoUrl = data.video_url || data.url || data.output_url || "";
+      if (taskId) updateHistory(taskId, { status: data.status || "", video_url: videoUrl || undefined });
+      if (videoUrl) renderVideo(videoUrl, taskId, data);
+      return data;
+    }
+
+    function renderVideo(videoUrl, taskId, raw) {
+      $("result").innerHTML = `
+        <label>视频结果</label>
+        <video src="${escapeHtml(videoUrl)}" controls playsinline></video>
+        <div class="result-links">
+          <a href="${escapeHtml(videoUrl)}" target="_blank" rel="noreferrer">打开原始视频 URL</a>
+          <span id="localLink"></span>
+        </div>
+        <div class="actions"><button class="outlined" id="downloadBtn">下载到本地 downloads</button></div>
+      `;
+      $("downloadBtn").onclick = async () => {
+        try {
+          log("开始下载视频到本地...");
+          const res = await postJson("/api/download", { video_url: videoUrl, task_id: taskId });
+          if (!res.ok) throw new Error(res.error || "下载失败");
+          log("已保存：" + res.path, "ok");
+          $("localLink").innerHTML = `<a href="${escapeHtml(res.local_url)}">打开本地视频</a>`;
+        } catch (err) {
+          log(err.message, "bad");
+        }
+      };
+      if (raw.enhanced_prompt) log("增强提示词：" + raw.enhanced_prompt, "ok");
+    }
+
+    async function trackTask(taskId, apiBase, apiKey) {
+      polling = true;
+      $("stopBtn").disabled = false;
+      const interval = Math.max(5, Number($("pollInterval").value || 10)) * 1000;
+      const maxWait = Math.max(60, Number($("maxWait").value || 900)) * 1000;
+      const start = Date.now();
+      log(`开始后台监控：${taskId}`);
+      while (polling && Date.now() - start <= maxWait) {
+        const data = await queryTask(taskId, apiBase, apiKey);
+        const status = String(data.status || "").toLowerCase();
+        if (["completed", "succeeded", "success", "done"].includes(status) || data.video_url || data.url || data.output_url) {
+          log(`任务 ${taskId} 完成。`, "ok");
+          break;
+        }
+        if (["failed", "error", "cancelled", "canceled"].includes(status)) {
+          log(`任务 ${taskId} 失败：` + JSON.stringify(data, null, 2), "bad");
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, interval));
+      }
+      if (Date.now() - start > maxWait) log(`任务 ${taskId} 轮询超时，可之后继续查询。`, "bad");
+      polling = false;
+      $("stopBtn").disabled = true;
+    }
+
+    function resetForm() {
+      $("prompt").value = "";
+      $("files").value = "";
+      $("thumbs").innerHTML = "";
+      $("imageUrls").value = "";
+      $("extraJson").value = "";
+      $("manualTask").value = "";
+      $("taskId").textContent = "-";
+      $("taskStatus").textContent = "-";
+      $("result").innerHTML = "";
+      saveSettings();
+      log("已清空文字和图片，保留连接设置。");
+    }
+
+    $("uploadBtn").onclick = async () => {
+      try { setBusy(true); await uploadImagesIfNeeded(); }
+      catch (err) { log(err.message, "bad"); }
+      finally { setBusy(false); }
+    };
+
+    $("createBtn").onclick = async () => {
+      try { setBusy(true); await createTask(); }
+      catch (err) { log(err.message, "bad"); }
+      finally { setBusy(false); }
+    };
+
+    $("autoBtn").onclick = async () => {
+      try {
+        setBusy(true);
+        const id = await createTask();
+        if (id) {
+          const apiBase = $("apiBase").value.trim();
+          const apiKey = $("apiKey").value.trim();
+          setBusy(false);
+          trackTask(id, apiBase, apiKey);
+          return;
+        }
+      } catch (err) {
+        log(err.message, "bad");
+      } finally {
+        setBusy(false);
+      }
+    };
+
+    $("resetFormBtn").onclick = () => resetForm();
+
+    $("queryBtn").onclick = async () => {
+      try {
+        const id = $("manualTask").value.trim() || lastTaskId;
+        if (!id) throw new Error("请先填写任务ID");
+        lastTaskId = id;
+        $("taskId").textContent = id;
+        saveSettings();
+        await queryTask(id);
+      } catch (err) {
+        log(err.message, "bad");
+      }
+    };
+
+    $("stopBtn").onclick = () => {
+      polling = false;
+      log("已停止轮询。");
+    };
+
+    $("clearSavedBtn").onclick = () => {
+      localStorage.removeItem(STORE_KEY);
+      localStorage.removeItem(HISTORY_KEY);
+      location.reload();
+    };
+
+    $("clearHistoryBtn").onclick = () => saveHistory([]);
+
+    loadSettings();
+    renderHistory();
+    saveSettings();
+    log("本地界面已就绪，参数会自动保存。");
+  </script>
+</body>
+</html>
