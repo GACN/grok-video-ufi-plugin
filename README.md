@@ -79,3 +79,4 @@ Grok视频生成API插件.txt
 - `start.sh`：本地启动脚本。
 - `build_ufi_plugin.js`：把网页、服务和安装脚本打包成 UFI-TOOLS 单文件插件。
 - `Grok视频生成API插件.txt`：生成后的插件文件。
+- https://github.com/aigem/ComfyUI_KuAi_Power 参考这个开源项目 然后API的地址是https://api.kegeai.top/v1 挺便宜的，这个网站。
